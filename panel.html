@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="styles.css" />
+
+<div class="toolbar">
+  <input id="filter" placeholder="Filtrar por URL/método..." />
+</div>
+
+<div class="split" id="split">
+  <div id="listPane">
+    <div class="gridTable">
+      <div class="gridHeader gridCols">
+        <div>Name</div>
+        <div>Status</div>
+        <div>Size</div>
+        <div>Time</div>
+      </div>
+
+      <div class="gridRows" id="list"></div>
+    </div>
+  </div>
+
+  <div id="previewPane">
+    <div class="previewHeader">
+      <div class="previewTitle" id="previewTitle">(sem seleção)</div>
+      <div class="previewActions">
+        <button id="copy-btn" disabled>Copiar</button>
+        <button id="closePreview" class="iconBtn" title="Fechar">×</button>
+      </div>
+    </div>
+
+    <div class="editorBar">
+      <div id="jsonStatus" class="pill">Somente leitura</div>
+      <div class="editorActions">
+        <button id="toggleEdit">Editar</button>
+        <button id="formatBtn" disabled>Formatar</button>
+      </div>
+    </div>
+
+    <textarea id="editor" spellcheck="false"></textarea>
+  </div>
+</div>
+
+<script src="panel.js"></script>

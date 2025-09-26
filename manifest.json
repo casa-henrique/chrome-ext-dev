@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Req2JSON (DevTools)",
+  "version": "1.0.0",
+  "description": "Copia para o clipboard um JSON com headers, payload e resposta de requisições da aba Network.",
+  "devtools_page": "devtools.html",
+  "permissions": ["clipboardWrite"]
+}
