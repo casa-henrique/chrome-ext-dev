@@ -118,46 +118,71 @@ async function buildJsonFromEntry(entry) {
   return new Promise((resolve) => {
     const r = entry.req;
 
+    // Função auxiliar: pega header pelo nome (case-insensitive)
+    const getHeader = (headers, key) => {
+      const found = headers?.find(
+        (h) => h.name.toLowerCase() === key.toLowerCase()
+      );
+      return found?.value || "";
+    };
+
     const base = {
-      meta: {
-        url: r.request?.url || "",
-        method: r.request?.method || "",
-        status: r.response?.status ?? null,
-        statusText: r.response?.statusText || "",
-        mimeType: r.response?.content?.mimeType || "",
-        timeMs: Math.round(r.time || 0),
-        sizeBytes: r.response?.content?.size ?? null,
+      Requested: {
+        Payload: {},
+        meta: {
+          url: r.request?.url || "",
+          method: r.request?.method || "",
+          status: r.response?.status?.toString() || "",
+          mimeType: r.response?.content?.mimeType || "",
+        },
+        headers: {
+          ":scheme": getHeader(r.request?.headers, ":scheme"),
+          accept: getHeader(r.request?.headers, "accept"),
+          "content-type": getHeader(r.request?.headers, "content-type"),
+          "user-agent": getHeader(r.request?.headers, "user-agent"),
+        },
       },
-      request: {
-        headers: headersArrayToObject(r.request?.headers),
-        query: kvArrayToObject(r.request?.queryString),
-        body: null,
-        bodyRaw: r.request?.postData?.text ?? null,
-      },
-      response: {
-        headers: headersArrayToObject(r.response?.headers),
-        body: null,
-        bodyRaw: null,
-        note: null,
+      Response: {
+        headers: {
+          "access-control-allow-credentials": getHeader(
+            r.response?.headers,
+            "access-control-allow-credentials"
+          ),
+          "access-control-allow-origin": getHeader(
+            r.response?.headers,
+            "access-control-allow-origin"
+          ),
+          "content-type": getHeader(r.response?.headers, "content-type"),
+          date: getHeader(r.response?.headers, "date"),
+          server: getHeader(r.response?.headers, "server"),
+        },
+        body: {},
       },
     };
 
-    const reqText = base.request.bodyRaw;
-    const reqJson = safeParseJson(reqText);
-    if (reqJson !== null) base.request.body = reqJson;
+    // Pega request payload se houver
+    const reqText = r.request?.postData?.text || "";
+    try {
+      base.Requested.Payload = reqText ? JSON.parse(reqText) : {};
+    } catch {
+      base.Requested.Payload = {};
+    }
 
+    // Pega response body
     r.getContent((body, encoding) => {
-      const raw = decodeMaybeBase64(body, encoding);
-      base.response.bodyRaw = raw ?? null;
-
-      const resJson = safeParseJson(typeof raw === "string" ? raw : "");
-      if (resJson !== null) {
-        base.response.body = resJson;
-      } else if (!raw) {
-        base.response.note =
-          "Sem corpo retornado (binário/cache/stream ou resposta vazia). Veja headers e meta.";
+      let txt = body || "";
+      if (encoding === "base64") {
+        try {
+          txt = atob(body);
+        } catch {
+          txt = "";
+        }
       }
-
+      try {
+        base.Response.body = txt ? JSON.parse(txt) : {};
+      } catch {
+        base.Response.body = {};
+      }
       resolve(base);
     });
   });
